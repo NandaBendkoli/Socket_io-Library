@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <body>
+    <h1>Chatting App</h1>
+    <form action="">
+      <label for="input">Message</label>
+      <input type="text" id="input" autocomplete="off" />
+      <div id="message-container">
+        <ul id="list"></ul>
+      </div>
+      <button id="sendButton">Send</button>
+      <button id="toggleBtn">Dis-Connect</button>
+    </form>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+      const socket = io();
+
+      const input = document.getElementById("input");
+      const btn = document.getElementById("sendButton");
+      const list = document.getElementById("list");
+      const ToggleBtn = document.getElementById("toggleBtn");
+
+      btn.onclick = (e) => {
+        e.preventDefault();
+        socket.emit("message", input.value.trim());
+        input.value = "";
+      };
+
+      socket.on("message", (data) => {
+        const li = document.createElement("li");
+        li.innerText = data;
+        list.appendChild(li);
+      });
+
+      ToggleBtn.onclick = (e) => {
+        e.preventDefault();
+        if (socket.connected) {
+          socket.disconnect();
+          ToggleBtn.innerText = "Connect";
+        } else {
+          socket.connect();
+          ToggleBtn.innerText = "DisConnect";
+        }
+      };
+    </script>
+  </body>
+</html>
